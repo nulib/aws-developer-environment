@@ -68,6 +68,22 @@ resource "aws_s3_bucket" "search_snapshot_bucket" {
   bucket = "${local.opensearch_domain}-snapshots"
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "search_snapshot_bucket" {
+  bucket = aws_s3_bucket.search_snapshot_bucket.id
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "search_snapshot_public_access" {
   bucket = aws_s3_bucket.search_snapshot_bucket.id
 

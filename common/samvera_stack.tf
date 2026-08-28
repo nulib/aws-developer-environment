@@ -35,6 +35,22 @@ resource "aws_s3_bucket" "fedora_binaries" {
   bucket      = "${local.project}-shared-fcrepo-binaries"
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "fedora_binaries" {
+  bucket = aws_s3_bucket.fedora_binaries.id
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
+}
+
 resource "aws_iam_user" "fedora_binary_bucket_user" {
   name = "${local.project}-shared-fcrepo"
   path = "/system/"

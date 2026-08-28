@@ -34,4 +34,20 @@ resource "aws_s3_bucket" "dev_environment_shared_bucket" {
   bucket = "nul-${local.project}-shared"
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "dev_environment_shared_bucket" {
+  bucket = aws_s3_bucket.dev_environment_shared_bucket.id
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
+}
+
 data "aws_caller_identity" "current" {}

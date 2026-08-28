@@ -9,6 +9,23 @@ resource "aws_s3_bucket" "meadow_buckets" {
   bucket   = "${local.prefix}-${each.key}"  
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "this" {
+  for_each = toset(local.buckets)
+  bucket = aws_s3_bucket.meadow_buckets[each.key].bucket
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
+}
+
 resource "aws_s3_bucket_abac" "meadow_buckets" {
   for_each = toset(local.buckets)
   bucket = aws_s3_bucket.meadow_buckets[each.key].bucket

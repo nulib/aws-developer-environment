@@ -7,6 +7,22 @@ resource "aws_s3_bucket" "avr_masterfiles" {
   bucket      = "${local.project}-shared-${each.key}-avr-masterfiles"
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "avr_masterfiles" {
+  bucket = aws_s3_bucket.avr_masterfiles.id
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
+}
+
 resource "aws_s3_bucket_acl" "avr_masterfiles" {
   for_each    = toset(local.avr_environments)
   bucket      = aws_s3_bucket.avr_masterfiles[each.key].id
@@ -25,6 +41,22 @@ resource "aws_s3_bucket_cors_configuration" "avr_masterfiles" {
 resource "aws_s3_bucket" "avr_derivatives" {
   for_each    = toset(local.avr_environments)
   bucket      = "${local.project}-shared-${each.key}-avr-derivatives"
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "avr_derivatives" {
+  bucket = aws_s3_bucket.avr_derivatives.id
+
+  rule {
+    id     = "intelligent-tiering"
+    status = "Enabled"
+
+    filter {} # applies to all objects
+
+    transition {
+      days          = 0
+      storage_class = "INTELLIGENT_TIERING"
+    }
+  }
 }
 
 resource "aws_s3_bucket_policy" "avr_derivatives" {

@@ -11,7 +11,7 @@
 
 ### One-Time Setup
 
-1. Make sure your `~/.bash_profile` file exports the path to your `aws` executable. For example:
+1. Make sure your shell profile script (`~/.zprofile` for `zsh`, `~/.bash_profile` for `bash`, etc.) file exports the path to your `aws` executable. For example:
    ```shell
    $ which aws
    /usr/local/bin/aws
@@ -19,7 +19,7 @@
    $ cat ~/.bash_profile
    export PATH=/usr/local/bin:/usr/local/sbin:$PATH
    ```
-   If not, or if `~/.bash_profile` doesn't exist, create or update it as necessary.
+   If not, or if the file doesn't exist, create or update it as necessary.
 2. Install the [AWS SSM Session Manager Plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html#install-plugin-macos)
 3. Add the IDE access key pair to your AWS configuration
    ```shell

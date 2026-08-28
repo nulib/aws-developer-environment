@@ -8,7 +8,8 @@ resource "aws_s3_bucket" "avr_masterfiles" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "avr_masterfiles" {
-  bucket = aws_s3_bucket.avr_masterfiles.id
+  for_each    = toset(local.avr_environments)
+  bucket = aws_s3_bucket.avr_masterfiles[each.key].id
 
   rule {
     id     = "intelligent-tiering"
@@ -44,7 +45,8 @@ resource "aws_s3_bucket" "avr_derivatives" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "avr_derivatives" {
-  bucket = aws_s3_bucket.avr_derivatives.id
+  for_each    = toset(local.avr_environments)
+  bucket = aws_s3_bucket.avr_derivatives[each.key].id
 
   rule {
     id     = "intelligent-tiering"

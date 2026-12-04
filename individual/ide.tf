@@ -324,6 +324,18 @@ data "aws_iam_policy_document" "developer_access" {
       "arn:aws:ses:us-east-1:${data.aws_caller_identity.current_user.id}:template/*"
     ]
   }
+
+  statement {
+    sid       = "CloudWatchMetrics"
+    effect    = "Allow"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+    condition {
+      test        = "StringLike"
+      variable    = "cloudwatch:namespace"
+      values      = ["*/${local.owner}-*"]
+    }
+  }
 }
 
 resource "aws_iam_policy" "developer_access" {

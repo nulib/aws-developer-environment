@@ -1,17 +1,5 @@
-resource "aws_cloudformation_stack" "serverless_fixity_solution" {
-  name            = "${local.project}-fixity"
-  template_url    = "https://awsi-megs-guidances-us-east-1.s3.amazonaws.com/serverless-fixity-for-digital-preservation-compliance/latest/serverless-fixity-for-digital-preservation-compliance.template"
-  parameters      = {
-    # The fixity stack won't deploy without an email address, so we'll give it a black hole address 
-    # that we'll unsubscribe manually as soon as the stack finishes deploying
-    Email = "fixity-blackhole@mailinator.com"
-    VendorAccountRoleList = ""
-  }
-  capabilities    = ["CAPABILITY_IAM", "CAPABILITY_NAMED_IAM", "CAPABILITY_AUTO_EXPAND"]
-}
-
-data "aws_sfn_state_machine" "fixity_state_machine" {
-  name = aws_cloudformation_stack.serverless_fixity_solution.outputs.StateMachineName
+module "fixity_state_machine" {
+  source  = "../../serverless-fixity/terraform"
 }
 
 module "execute_fixity_function" {
@@ -34,7 +22,7 @@ module "execute_fixity_function" {
   ]
 
   environment_variables = {
-    stateMachineArn = data.aws_sfn_state_machine.fixity_state_machine.arn
+    stateMachineArn = module.fixity_state_machine.state_machine_arn
   }
 }
 
@@ -47,7 +35,7 @@ resource "aws_iam_policy" "execute_step_function" {
       Sid       = ""
       Effect    = "Allow"
       Action    = ["states:StartExecution"]
-      Resource  = [data.aws_sfn_state_machine.fixity_state_machine.arn]
+      Resource  = [module.fixity_state_machine.state_machine_arn]
     }]
   })
 }

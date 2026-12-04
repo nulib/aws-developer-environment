@@ -9,6 +9,7 @@ exports.handler = (event, context, callback) => {
     input: JSON.stringify({
       Bucket: fullyDecode(event.Records[0].s3.bucket.name),
       Key: fullyDecode(event.Records[0].s3.object.key),
+      Algorithm: ["sha256", "md5"],
     }),
   };
   var stepfunctions = new aws.StepFunctions();

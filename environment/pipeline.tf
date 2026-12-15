@@ -9,6 +9,7 @@ locals {
     "extract-exif-metadata",
     "extract-media-metadata",
     "copy-file-to-preservation",
+    "create-c2pa-sidecar",
     "create-derivative-copy",
     "create-pyramid-tiff",
     "create-transcode-job",

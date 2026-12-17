@@ -99,7 +99,7 @@ resource "aws_ecs_task_definition" "samvera_stack" {
   container_definitions = jsonencode([
     {
       name                = "fcrepo"
-      image               = "${data.aws_caller_identity.current_user.id}.dkr.ecr.us-east-1.amazonaws.com/fcrepo4:4.7.5-s3multipart"
+      image               = "${data.aws_caller_identity.current.id}.dkr.ecr.us-east-1.amazonaws.com/fcrepo4:4.7.5-s3multipart"
       essential           = true
       cpu                 = 768
       environment = [
@@ -125,7 +125,7 @@ resource "aws_ecs_task_definition" "samvera_stack" {
     },
     {
       name                = "solrcloud",
-      image               = "${data.aws_caller_identity.current_user.id}.dkr.ecr.us-east-1.amazonaws.com/solr:8.11-slim"
+      image               = "${data.aws_caller_identity.current.id}.dkr.ecr.us-east-1.amazonaws.com/solr:8.11-slim"
       essential           = true
       cpu                 = 1024
       command             = ["solr", "-f", "-cloud"]

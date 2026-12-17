@@ -17,13 +17,13 @@ provider aws {
   }
 }
 
-data "aws_caller_identity" "current_user" {}
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 locals {
   project       = "dev-environment"
   iam_path      = "/${local.project}/"
-  regional_id   = join(":", [data.aws_region.current.region, data.aws_caller_identity.current_user.id])
+  regional_id   = join(":", [data.aws_region.current.region, data.aws_caller_identity.current.id])
   tags    = {
     Project = local.project
     Owner   = "shared"  
@@ -49,5 +49,3 @@ resource "aws_s3_bucket_lifecycle_configuration" "dev_environment_shared_bucket"
     }
   }
 }
-
-data "aws_caller_identity" "current" {}

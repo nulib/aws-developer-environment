@@ -45,13 +45,13 @@ data "aws_iam_policy_document" "ide_session_policy" {
   statement {
     effect    = "Allow"
     actions   = ["ssm:TerminateSession"]
-    resources = ["arn:aws:ssm:us-east-1:${data.aws_caller_identity.current_user.id}:session/*"]
+    resources = ["arn:aws:ssm:us-east-1:${data.aws_caller_identity.current.id}:session/*"]
   }
 
   statement {
     effect    = "Allow"
     actions   = ["ssm:GetSession"]
-    resources = ["arn:aws:ssm:us-east-1:${data.aws_caller_identity.current_user.id}:session/*"]
+    resources = ["arn:aws:ssm:us-east-1:${data.aws_caller_identity.current.id}:session/*"]
   }
 
   statement {

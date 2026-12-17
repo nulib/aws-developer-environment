@@ -33,6 +33,10 @@ variable "acme_cert_state_store" {
   type    = map(string)
 }
 
+variable "c2pa_secret" {
+  type    = string
+}
+
 variable "dc_api_url" {
   type    = string
 }

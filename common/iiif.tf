@@ -11,8 +11,8 @@ resource "aws_cloudfront_function" "resolver_function" {
 }
 
 locals {
-  serverless_iiif_app_id        = "arn:aws:serverlessrepo:us-east-1:${data.aws_caller_identity.current_user.id}:applications/serverless-iiif"
-  serverless_iiif_app_version   = "8.0.1"
+  serverless_iiif_app_id        = "arn:aws:serverlessrepo:us-east-1:${data.aws_caller_identity.current.id}:applications/serverless-iiif"
+  serverless_iiif_app_version   = "8.1.0"
 }
 
 resource "aws_serverlessapplicationrepository_cloudformation_stack" "serverless_iiif" {
@@ -26,6 +26,8 @@ resource "aws_serverlessapplicationrepository_cloudformation_stack" "serverless_
     IiifLambdaMemory        = 2048
     SourceBucket            = "${local.project}-shared-pyramids"
     CreateMetadataFunction  = "true"
+    AdditionalLayers        = aws_lambda_layer_version.c2pa_signing_layer.arn
+    AdditionalPolicies      = aws_iam_policy.c2pa_secret_access.arn
   }
 }
 
@@ -79,6 +81,27 @@ resource "aws_cloudfront_origin_request_policy" "iiif_server" {
   }
 }
 
+resource "aws_cloudfront_cache_policy" "c2pa_query_key" {
+  name = "${local.project}-c2pa-query-key"
+  comment = "Cache policy for C2PA query key"
+
+  
+  parameters_in_cache_key_and_forwarded_to_origin {
+    headers_config {
+      header_behavior = "none"
+    }
+    cookies_config {
+      cookie_behavior = "none"
+    }
+    query_strings_config {
+      query_string_behavior = "whitelist"
+      query_strings {
+        items = ["c2pa"]
+      }
+    }
+  }
+}
+
 resource "aws_cloudfront_distribution" "iiif_server" {
   enabled       = true
   price_class   = "PriceClass_100"
@@ -107,7 +130,7 @@ resource "aws_cloudfront_distribution" "iiif_server" {
     viewer_protocol_policy        = "https-only"
     allowed_methods               = ["GET", "HEAD", "OPTIONS"]
     cached_methods                = ["GET", "HEAD"]
-    cache_policy_id               = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    cache_policy_id               = aws_cloudfront_cache_policy.c2pa_query_key.id
     origin_request_policy_id      = aws_cloudfront_origin_request_policy.iiif_server.id
     response_headers_policy_id    = aws_cloudfront_response_headers_policy.iiif_server.id
 
